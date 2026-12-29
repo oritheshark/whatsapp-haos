@@ -1,3 +1,6 @@
+## 2026.11.1-5
+- Stop WAHA from printing a generated Swagger login to the log: set a random one that is never printed.
+
 ## 2026.11.1-4
 - Fix start: run a local Redis inside the app (WAHA Apps/MCP need it). Use app_config map type.
 
