@@ -1,3 +1,6 @@
+## 2026.11.1-3
+- Fix start: pass WAHA_API_KEY_PLAIN, which WAHA needs when Apps (MCP) are on.
+
 ## 2026.11.1-2
 - Build change only (base image set in the Dockerfile; build.yaml removed). No need to update if 2026.11.1-1 runs.
 

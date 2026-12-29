@@ -7,6 +7,7 @@ Runs WAHA with the GOWS engine (no browser, low memory). Session data is kept in
 
 - `api_key` (required, 32+ characters): the master key. Only its SHA-512 hash is passed to WAHA.
   You type it into the dashboard to connect. Never give it to Claude.
+  WAHA gets its hash for checking callers, plus the plain key, which it needs for Apps (MCP).
 - `dashboard_username`, `dashboard_password` (16+ characters).
 - `engine`: keep `GOWS`. It's the engine with passkey pairing.
 - `swagger_enabled`: off by default.

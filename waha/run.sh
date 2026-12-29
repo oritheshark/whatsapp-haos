@@ -20,9 +20,11 @@ case "$API_KEY" in *waha*|*changeme*|*password*) fail "api_key looks like a defa
 
 mkdir -p /data/sessions /data/files
 
-# Only a hash of the master key is kept in WAHA's environment.
+# WAHA checks callers against the hash. With Apps (MCP) on, WAHA also needs the
+# plain key for its own internal calls (WAHA_API_KEY_PLAIN); it stays inside this app.
 KEY_HASH=$(printf '%s' "$API_KEY" | sha512sum | cut -d' ' -f1)
 export WAHA_API_KEY="sha512:${KEY_HASH}"
+export WAHA_API_KEY_PLAIN="$API_KEY"
 unset API_KEY
 
 export WAHA_DASHBOARD_ENABLED=true
@@ -39,5 +41,5 @@ export WAHA_LOG_FORMAT=JSON
 # Health endpoint without a key, so Home Assistant's watchdog and the gateway can check it.
 export WHATSAPP_API_KEY_EXCLUDE_PATH="ping,health"
 
-echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 sessions=/data/sessions"
+echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-3 sessions=/data/sessions"
 exec /entrypoint.sh
