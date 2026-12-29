@@ -10,6 +10,9 @@ DASH_PASS=$(jq -r '.dashboard_password // ""' "$OPTS")
 ENGINE=$(jq -r '.engine // "GOWS"' "$OPTS")
 SWAGGER=$(jq -r '.swagger_enabled // false' "$OPTS")
 LOG_LEVEL=$(jq -r '.log_level // "info"' "$OPTS")
+HTTPS=$(jq -r 'if .https == false then "false" else "true" end' "$OPTS")
+CERTFILE=$(jq -r '.certfile // ""' "$OPTS")
+KEYFILE=$(jq -r '.keyfile // ""' "$OPTS")
 
 fail() { echo "[waha-ha] ERROR: $1" >&2; sleep 30; exit 1; }
 
@@ -46,6 +49,37 @@ export WAHA_LOG_FORMAT=JSON
 # Health endpoint without a key, so Home Assistant's watchdog and the gateway can check it.
 export WHATSAPP_API_KEY_EXCLUDE_PATH="ping,health"
 
+# HTTPS on port 3000 (on by default). With certfile/keyfile set, use those files
+# from Home Assistant's /ssl folder (e.g. fullchain.pem / privkey.pem).
+# Otherwise use a self-signed certificate made once and kept in /data/tls.
+if [ "$HTTPS" = "true" ]; then
+  if [ -n "$CERTFILE" ] && [ -n "$KEYFILE" ]; then
+    CERT="/ssl/$CERTFILE"; KEY="/ssl/$KEYFILE"
+    [ -r "$CERT" ] && [ -r "$KEY" ] || fail "certfile/keyfile not found in /ssl."
+    TLS_SOURCE="/ssl"
+  else
+    mkdir -p /data/tls
+    CERT=/data/tls/cert.pem; KEY=/data/tls/privkey.pem
+    if [ ! -s "$CERT" ] || [ ! -s "$KEY" ]; then
+      openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+        -keyout "$KEY" -out "$CERT" -days 3650 -subj "/CN=waha-home-assistant" \
+        -addext "subjectAltName=DNS:localhost,DNS:$(hostname),IP:127.0.0.1" >/dev/null 2>&1 \
+        || fail "could not create a self-signed certificate."
+      chmod 600 "$KEY"
+    fi
+    TLS_SOURCE="self-signed"
+  fi
+  export WAHA_HTTPS_ENABLED=true
+  export WAHA_HTTPS_PATH_KEY="$KEY"
+  export WAHA_HTTPS_PATH_CERT="$CERT"
+  export WAHA_HTTPS_PATH_CA="$CERT"
+  export WHATSAPP_API_SCHEMA=https
+  FINGERPRINT=$(openssl x509 -in "$CERT" -noout -fingerprint -sha256 2>/dev/null | cut -d= -f2)
+  echo "[waha-ha] HTTPS on (certificate: ${TLS_SOURCE}, SHA-256 fingerprint ${FINGERPRINT})"
+else
+  echo "[waha-ha] WARNING: HTTPS is off; the dashboard and API key travel unencrypted on your network."
+fi
+
 # Local Redis for WAHA Apps (background jobs). Loopback only, no persistence needed.
 mkdir -p /data/redis
 redis-server --bind 127.0.0.1 --port 6379 --protected-mode yes --dir /data/redis \
@@ -58,5 +92,5 @@ until redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; do
 done
 export REDIS_URL="redis://127.0.0.1:6379"
 
-echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-6 sessions=/data/sessions"
+echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-7 sessions=/data/sessions"
 exec /entrypoint.sh

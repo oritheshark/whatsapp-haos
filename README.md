@@ -26,7 +26,7 @@ secret path, so one person's connector can't read another person's chats.
    with the WAHA browser extension (see waha/DOCS.md).
 4. In the dashboard, session > **Apps** > new **MCP** app with only **read** turned on. Copy its key.
 5. Install **WhatsApp MCP gateway**, set `waha_url` to the WAHA app's hostname
-   (shown on the WAHA app page, e.g. `http://abcd1234-waha:3000`), put the key in `accounts[0].key`, start it.
+   (shown on the WAHA app page, e.g. `https://abcd1234-waha:3000`), put the key in `accounts[0].key`, start it.
 6. Read the secret path from `/addon_configs/<hash>_wa_gateway/connector_urls.txt` (File editor or Studio Code Server).
 7. Cloudflare: new public hostname on the existing tunnel → `http://<hash>-wa-gateway:8099`, plus a WAF rule.
 8. Claude: Customize > Connectors > Add custom connector → `https://<hostname>/<secret>/mcp`, no sign-in.

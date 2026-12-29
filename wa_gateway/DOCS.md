@@ -5,8 +5,10 @@ The only part that goes behind the Cloudflare tunnel. Listens on port 8099 insid
 
 ## Options
 
-- `waha_url`: the WAHA app's internal address, e.g. `http://abcd1234-waha:3000`
-  (the hostname is on the WAHA app's page).
+- `waha_url`: the WAHA app's internal address, e.g. `https://abcd1234-waha:3000`
+  (the hostname is on the WAHA app's page; use `http://` if you turned HTTPS off in WAHA).
+- `waha_verify_tls`: off by default, because WAHA's own certificate is self-signed.
+  The link between the two apps stays on Home Assistant's internal network.
 - `accounts`: one entry per WhatsApp account.
   - `name`: lowercase, used in sensor names (`sensor.whatsapp_<name>_session`).
   - `session`: the WAHA session name.

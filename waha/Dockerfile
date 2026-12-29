@@ -9,7 +9,7 @@ FROM base-${BUILD_ARCH}
 # redis-server: WAHA's Apps (MCP) need Redis for background jobs; it runs only
 # inside this app, on 127.0.0.1.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends jq redis-server \
+ && apt-get install -y --no-install-recommends jq redis-server openssl \
  && rm -rf /var/lib/apt/lists/*
 COPY run.sh /run-ha.sh
 RUN chmod +x /run-ha.sh

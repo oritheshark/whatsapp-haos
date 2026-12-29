@@ -1,6 +1,6 @@
 name: WAHA (WhatsApp HTTP API)
-description: Unofficial WhatsApp API (WAHA, GOWS engine) with a built-in MCP server. Dashboard at http://<home-assistant-ip>:3000/dashboard (Open Web UI). Home network only.
-version: "2026.11.1-6"
+description: Unofficial WhatsApp API (WAHA, GOWS engine) with a built-in MCP server. Dashboard at https://<home-assistant-ip>:3000/dashboard (Open Web UI). Home network only.
+version: "2026.11.1-7"
 slug: waha
 url: https://waha.devlike.pro/
 arch:
@@ -10,19 +10,23 @@ init: false
 startup: services
 boot: auto
 watchdog: tcp://[HOST]:[PORT:3000]
-webui: http://[HOST]:[PORT:3000]/dashboard
+webui: https://[HOST]:[PORT:3000]/dashboard
 ports:
   3000/tcp: 3000
 ports_description:
   3000/tcp: WAHA dashboard and API (home network only; never forward it on the router)
 map:
   - app_config:rw
+  - ssl:ro
 options:
   api_key: ""
   dashboard_username: "ori"
   dashboard_password: ""
   engine: GOWS
   swagger_enabled: false
+  https: true
+  certfile: ""
+  keyfile: ""
   log_level: info
 schema:
   api_key: password
@@ -30,4 +34,7 @@ schema:
   dashboard_password: password
   engine: list(GOWS|NOWEB|WEBJS)
   swagger_enabled: bool
+  https: bool
+  certfile: str?
+  keyfile: str?
   log_level: list(error|warn|info|debug)

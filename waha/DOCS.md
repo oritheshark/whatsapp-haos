@@ -11,10 +11,16 @@ Runs WAHA with the GOWS engine (no browser, low memory). Session data is kept in
 - `dashboard_username`, `dashboard_password` (16+ characters).
 - `engine`: keep `GOWS`. It's the engine with passkey pairing.
 - `swagger_enabled`: off by default.
+- `https` (on by default): serves the dashboard and API over HTTPS on port 3000.
+  With `certfile` and `keyfile` empty, the app makes a self-signed certificate once
+  (kept in `/data/tls`, valid 10 years). Your browser warns about it the first time;
+  compare the fingerprint the app prints in its log, then accept it.
+  To use your own certificate instead, put the file names from Home Assistant's
+  `/ssl` folder in `certfile` and `keyfile` (e.g. `fullchain.pem`, `privkey.pem`).
 
 ## Linking WhatsApp
 
-1. Press **Open Web UI** on this app's page, or open `http://<home-assistant-ip>:3000/dashboard` from a computer at home.
+1. Press **Open Web UI** on this app's page, or open `https://<home-assistant-ip>:3000/dashboard` from a computer at home.
 2. Connect to the server with your `api_key`, create session `default`, start it.
 3. Scan the QR code: WhatsApp > Settings > Linked devices > Link a device.
 4. If the status becomes `PASSKEY_REQUIRED`, install WAHA's browser extension in the same

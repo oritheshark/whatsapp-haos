@@ -141,6 +141,9 @@ def write_connector_urls(accounts: list[Account]) -> None:
 class Gateway:
     def __init__(self, opts: dict, accounts: list[Account]):
         self.waha_url = opts["waha_url"].rstrip("/")
+        # WAHA's self-signed certificate can't be verified; the link stays inside
+        # Home Assistant's internal network. Set waha_verify_tls with a real certificate.
+        self.ssl = None if opts.get("waha_verify_tls", False) else False
         self.accounts = accounts
         self.cidrs = [ipaddress.ip_network(c, strict=False) for c in opts.get("allowed_cidrs", [])]
         self.rpm = int(opts.get("requests_per_minute", 60))
@@ -267,7 +270,7 @@ class Gateway:
         headers["X-Api-Key"] = acc.key
         try:
             upstream = await self.http.request(
-                request.method, f"{self.waha_url}/mcp", headers=headers, data=body or None
+                request.method, f"{self.waha_url}/mcp", headers=headers, data=body or None, ssl=self.ssl
             )
         except Exception as err:  # noqa: BLE001
             log.error("GATEWAY UPSTREAM_ERROR account=%s error=%s", acc.name, type(err).__name__)
@@ -295,7 +298,7 @@ class Gateway:
     async def poll_waha(self) -> None:
         assert self.http is not None
         try:
-            async with self.http.get(f"{self.waha_url}/ping", timeout=ClientTimeout(total=10)) as r:
+            async with self.http.get(f"{self.waha_url}/ping", timeout=ClientTimeout(total=10), ssl=self.ssl) as r:
                 self.waha_up = r.status == 200
         except Exception:  # noqa: BLE001
             self.waha_up = False
@@ -307,6 +310,7 @@ class Gateway:
                         f"{self.waha_url}/api/sessions/{acc.session}",
                         headers={"X-Api-Key": acc.key},
                         timeout=ClientTimeout(total=10),
+                        ssl=self.ssl,
                     ) as r:
                         if r.status == 200:
                             status = str((await r.json()).get("status", "unknown"))

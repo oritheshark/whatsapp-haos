@@ -1,3 +1,6 @@
+## 0.1.3
+- WAHA is on HTTPS: default waha_url is https; new waha_verify_tls option (off, for the self-signed certificate on the internal network).
+
 ## 0.1.2
 - Use app_config map type (addon_config is legacy).
 
