@@ -1,3 +1,6 @@
+## 0.1.2
+- Use app_config map type (addon_config is legacy).
+
 ## 0.1.1
 - Fix build: base image set in the Dockerfile (Home Assistant ignores build.yaml now).
 

@@ -1,6 +1,6 @@
 name: WAHA (WhatsApp HTTP API)
 description: Unofficial WhatsApp API (WAHA, GOWS engine) with a built-in MCP server. Not for direct internet exposure.
-version: "2026.11.1-3"
+version: "2026.11.1-4"
 slug: waha
 url: https://waha.devlike.pro/
 arch:
@@ -15,7 +15,7 @@ ports:
 ports_description:
   3000/tcp: WAHA dashboard and API (home network only; never forward it on the router)
 map:
-  - addon_config:rw
+  - app_config:rw
 options:
   api_key: ""
   dashboard_username: "ori"

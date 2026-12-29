@@ -1,6 +1,6 @@
 name: WhatsApp MCP gateway
 description: Gives Claude read-only access to WAHA's MCP server through a secret path per WhatsApp account. The only part that goes behind the Cloudflare tunnel.
-version: "0.1.1"
+version: "0.1.2"
 slug: wa_gateway
 arch:
   - amd64
@@ -10,7 +10,7 @@ startup: application
 boot: auto
 homeassistant_api: true
 map:
-  - addon_config:rw
+  - app_config:rw
 options:
   waha_url: "http://CHANGE-ME-waha:3000"
   accounts:

@@ -5,9 +5,11 @@ ARG BUILD_ARCH=amd64
 FROM devlikeapro/waha:gows-2026.11.1 AS base-amd64
 FROM devlikeapro/waha:gows-arm-2026.11.1 AS base-aarch64
 FROM base-${BUILD_ARCH}
-# jq reads the Home Assistant options file
+# jq reads the Home Assistant options file.
+# redis-server: WAHA's Apps (MCP) need Redis for background jobs; it runs only
+# inside this app, on 127.0.0.1.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends jq \
+ && apt-get install -y --no-install-recommends jq redis-server \
  && rm -rf /var/lib/apt/lists/*
 COPY run.sh /run-ha.sh
 RUN chmod +x /run-ha.sh

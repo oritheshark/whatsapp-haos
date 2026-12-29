@@ -1,3 +1,6 @@
+## 2026.11.1-4
+- Fix start: run a local Redis inside the app (WAHA Apps/MCP need it). Use app_config map type.
+
 ## 2026.11.1-3
 - Fix start: pass WAHA_API_KEY_PLAIN, which WAHA needs when Apps (MCP) are on.
 

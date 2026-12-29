@@ -41,5 +41,17 @@ export WAHA_LOG_FORMAT=JSON
 # Health endpoint without a key, so Home Assistant's watchdog and the gateway can check it.
 export WHATSAPP_API_KEY_EXCLUDE_PATH="ping,health"
 
-echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-3 sessions=/data/sessions"
+# Local Redis for WAHA Apps (background jobs). Loopback only, no persistence needed.
+mkdir -p /data/redis
+redis-server --bind 127.0.0.1 --port 6379 --protected-mode yes --dir /data/redis \
+  --save "" --appendonly no --maxmemory 64mb --maxmemory-policy noeviction \
+  --daemonize yes --logfile /data/redis/redis.log
+i=0
+until redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; do
+  i=$((i+1)); [ $i -le 50 ] || fail "local Redis did not start (see /data/redis/redis.log)."
+  sleep 0.2
+done
+export REDIS_URL="redis://127.0.0.1:6379"
+
+echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-4 sessions=/data/sessions"
 exec /entrypoint.sh
