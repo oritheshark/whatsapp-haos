@@ -1,0 +1,43 @@
+#!/bin/sh
+# Starts WAHA with settings from the Home Assistant options file.
+# Session data lives in /data so it survives restarts and updates.
+set -eu
+OPTS=/data/options.json
+
+API_KEY=$(jq -r '.api_key // ""' "$OPTS")
+DASH_USER=$(jq -r '.dashboard_username // "ori"' "$OPTS")
+DASH_PASS=$(jq -r '.dashboard_password // ""' "$OPTS")
+ENGINE=$(jq -r '.engine // "GOWS"' "$OPTS")
+SWAGGER=$(jq -r '.swagger_enabled // false' "$OPTS")
+LOG_LEVEL=$(jq -r '.log_level // "info"' "$OPTS")
+
+fail() { echo "[waha-ha] ERROR: $1" >&2; sleep 30; exit 1; }
+
+# Refuse weak or default secrets: the API key is the master key for the whole WhatsApp account.
+[ ${#API_KEY} -ge 32 ] || fail "api_key must be at least 32 characters (use a password generator)."
+[ ${#DASH_PASS} -ge 16 ] || fail "dashboard_password must be at least 16 characters."
+case "$API_KEY" in *waha*|*changeme*|*password*) fail "api_key looks like a default value.";; esac
+
+mkdir -p /data/sessions /data/files
+
+# Only a hash of the master key is kept in WAHA's environment.
+KEY_HASH=$(printf '%s' "$API_KEY" | sha512sum | cut -d' ' -f1)
+export WAHA_API_KEY="sha512:${KEY_HASH}"
+unset API_KEY
+
+export WAHA_DASHBOARD_ENABLED=true
+export WAHA_DASHBOARD_USERNAME="$DASH_USER"
+export WAHA_DASHBOARD_PASSWORD="$DASH_PASS"
+export WHATSAPP_SWAGGER_ENABLED="$SWAGGER"
+export WHATSAPP_DEFAULT_ENGINE="$ENGINE"
+export WHATSAPP_API_PORT=3000
+export WAHA_APPS_ENABLED=True
+export WAHA_LOCAL_STORE_BASE_DIR=/data/sessions
+export WHATSAPP_FILES_FOLDER=/data/files
+export WAHA_LOG_LEVEL="$LOG_LEVEL"
+export WAHA_LOG_FORMAT=JSON
+# Health endpoint without a key, so Home Assistant's watchdog and the gateway can check it.
+export WHATSAPP_API_KEY_EXCLUDE_PATH="ping,health"
+
+echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 sessions=/data/sessions"
+exec /entrypoint.sh
