@@ -18,7 +18,8 @@ secret path, so one person's connector can't read another person's chats.
 
 ## Setup order
 
-1. Add this repository in Home Assistant (Settings > Apps > App store > ⋮ > Repositories).
+1. Add this repository in Home Assistant: **Settings > Apps > Install app > ⋮ > Repositories > Add**.
+   Not the Marketplace: it only installs integrations, cards and themes, and refuses repositories that hold apps.
 2. Install **WAHA**, set a long random `api_key` and `dashboard_password`, start it.
 3. Open `http://<home-assistant-ip>:3000/dashboard`, connect with the API key, create session
    `default`, start it, scan the QR code with WhatsApp. If it shows `PASSKEY_REQUIRED`, approve it
