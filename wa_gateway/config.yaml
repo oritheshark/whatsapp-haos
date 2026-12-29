@@ -1,6 +1,6 @@
 name: WhatsApp MCP gateway
 description: Gives Claude read-only access to WAHA's MCP server through a secret path per WhatsApp account. The only part that goes behind the Cloudflare tunnel.
-version: "0.1.0"
+version: "0.1.1"
 slug: wa_gateway
 arch:
   - amd64

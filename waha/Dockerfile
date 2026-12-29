@@ -1,5 +1,10 @@
-ARG BUILD_FROM
-FROM ${BUILD_FROM}
+# Base image is set here: Home Assistant no longer reads build.yaml.
+# WAHA uses different tags per CPU, so pick the stage that matches BUILD_ARCH
+# (Home Assistant passes amd64 or aarch64). Only the matching image is pulled.
+ARG BUILD_ARCH=amd64
+FROM devlikeapro/waha:gows-2026.11.1 AS base-amd64
+FROM devlikeapro/waha:gows-arm-2026.11.1 AS base-aarch64
+FROM base-${BUILD_ARCH}
 # jq reads the Home Assistant options file
 RUN apt-get update \
  && apt-get install -y --no-install-recommends jq \

@@ -1,2 +1,5 @@
+## 2026.11.1-2
+- Build change only (base image set in the Dockerfile; build.yaml removed). No need to update if 2026.11.1-1 runs.
+
 ## 2026.11.1-1
 - First version: WAHA 2026.11.1, GOWS engine, hashed API key, session data in /data.
