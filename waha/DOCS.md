@@ -14,7 +14,7 @@ Runs WAHA with the GOWS engine (no browser, low memory). Session data is kept in
 
 ## Linking WhatsApp
 
-1. Open `http://<home-assistant-ip>:3000/dashboard` from a computer at home.
+1. Press **Open Web UI** on this app's page, or open `http://<home-assistant-ip>:3000/dashboard` from a computer at home.
 2. Connect to the server with your `api_key`, create session `default`, start it.
 3. Scan the QR code: WhatsApp > Settings > Linked devices > Link a device.
 4. If the status becomes `PASSKEY_REQUIRED`, install WAHA's browser extension in the same

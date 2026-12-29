@@ -1,3 +1,6 @@
+## 2026.11.1-6
+- Open Web UI button on the app page opens the WAHA dashboard.
+
 ## 2026.11.1-5
 - Stop WAHA from printing a generated Swagger login to the log: set a random one that is never printed.
 
