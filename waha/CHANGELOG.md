@@ -1,3 +1,6 @@
+## 2026.11.1-8
+- The dashboard settings page (server environment) shows *** for keys, passwords, tokens and URLs instead of their values.
+
 ## 2026.11.1-7
 - HTTPS on by default on port 3000: self-signed certificate made once, or your own from /ssl (certfile/keyfile). Open Web UI uses https.
 

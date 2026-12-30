@@ -11,6 +11,8 @@ FROM base-${BUILD_ARCH}
 RUN apt-get update \
  && apt-get install -y --no-install-recommends jq redis-server openssl \
  && rm -rf /var/lib/apt/lists/*
+COPY mask-env.js /tmp/mask-env.js
+RUN node /tmp/mask-env.js && rm /tmp/mask-env.js
 COPY run.sh /run-ha.sh
 RUN chmod +x /run-ha.sh
 ENTRYPOINT ["/usr/bin/tini", "--"]

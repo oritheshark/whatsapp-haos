@@ -92,5 +92,5 @@ until redis-cli -h 127.0.0.1 -p 6379 ping >/dev/null 2>&1; do
 done
 export REDIS_URL="redis://127.0.0.1:6379"
 
-echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-7 sessions=/data/sessions"
+echo "[waha-ha] starting WAHA engine=${ENGINE} version_tag=2026.11.1 app=2026.11.1-8 sessions=/data/sessions"
 exec /entrypoint.sh

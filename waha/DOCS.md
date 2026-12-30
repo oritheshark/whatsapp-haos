@@ -28,6 +28,13 @@ Runs WAHA with the GOWS engine (no browser, low memory). Session data is kept in
    WAHA's guide: https://waha.devlike.pro/blog/waha-passkey/
 5. The status should become `WORKING`.
 
+## Secrets on the settings page
+
+WAHA's own settings page (server environment) would show every WAHA_ setting, keys and
+passwords included. This app patches it to show `***` for any name with KEY, PASS, SECRET,
+TOKEN, CREDENTIAL or _URL in it. The build stops if a WAHA update changes that code,
+so the protection can't silently disappear.
+
 ## Network
 
 Port 3000 is open on your home network only. Don't forward it on the router and don't put it
